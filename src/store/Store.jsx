@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
 import { buildSeed, MAIN_LAB_ID } from '../data/seed'
 import { uid } from '../utils/helpers'
+import { useT } from '../i18n'
 
-const KEY = 'labcrm-db-v1'
+const KEY = 'labcrm-db-v2' // bump when seed data shape/history changes
 const AUTH_KEY = 'labcrm-auth-v1'
 const StoreCtx = createContext(null)
 
@@ -17,6 +18,7 @@ export function StoreProvider({ children }) {
   const [db, setDb] = useState(load)
   const [userId, setUserId] = useState(() => localStorage.getItem(AUTH_KEY))
   const [toast, setToast] = useState(null)
+  const t = useT()
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(db)) }, [db])
   useEffect(() => { userId ? localStorage.setItem(AUTH_KEY, userId) : localStorage.removeItem(AUTH_KEY) }, [userId])
@@ -43,7 +45,7 @@ export function StoreProvider({ children }) {
     return null
   }
   const logout = () => setUserId(null)
-  const resetData = () => { localStorage.removeItem(KEY); setDb(buildSeed()); notify('Demo data reset') }
+  const resetData = () => { localStorage.removeItem(KEY); setDb(buildSeed()); notify(t('Demo data reset')) }
 
   // ---------- Lookups ----------
   const getLab = (id) => db.labs.find((l) => l.id === id)
@@ -159,7 +161,7 @@ export function StoreProvider({ children }) {
           address: opts.collectionType === 'home' ? opts.collectionAddress : `${lab.address}, ${lab.city}`,
           preferredDate: opts.preferredDate, preferredSlot: opts.preferredSlot,
           status: 'pending', staffId: null, rejectReason: '', createdAt: now(),
-          history: [{ status: 'pending', at: now(), note: `Request raised by ${user.name}` }],
+          history: [{ status: 'pending', at: now(), note: 'Request raised by {name}', vars: { name: user.name } }],
         })
         booking.requestId = rid
       }
@@ -199,13 +201,13 @@ export function StoreProvider({ children }) {
   const approveRequest = (id, staffId, note) => update((d) => {
     const r = d.requests.find((x) => x.id === id)
     r.status = 'approved'; r.staffId = staffId
-    r.history.push({ status: 'approved', at: now(), note: note || `Approved. Assigned to ${d.staff.find((s) => s.id === staffId)?.name}` })
+    r.history.push({ status: 'approved', at: now(), ...(note ? { note } : { note: 'Approved. Assigned to {name}', vars: { name: d.staff.find((s) => s.id === staffId)?.name } }) })
     setReqItems(d, r, 'approved')
   })
   const reassignStaff = (id, staffId) => update((d) => {
     const r = d.requests.find((x) => x.id === id)
     r.staffId = staffId
-    r.history.push({ status: r.status, at: now(), note: `Re-assigned to ${d.staff.find((s) => s.id === staffId)?.name}` })
+    r.history.push({ status: r.status, at: now(), note: 'Re-assigned to {name}', vars: { name: d.staff.find((s) => s.id === staffId)?.name } })
   })
   const rejectRequest = (id, reason) => update((d) => {
     const r = d.requests.find((x) => x.id === id)
@@ -216,7 +218,7 @@ export function StoreProvider({ children }) {
   const markCollected = (id) => update((d) => {
     const r = d.requests.find((x) => x.id === id)
     r.status = 'collected'
-    r.history.push({ status: 'collected', at: now(), note: `Sample collected by ${d.staff.find((s) => s.id === r.staffId)?.name || 'staff'}` })
+    r.history.push({ status: 'collected', at: now(), note: 'Sample collected by {name}', vars: { name: d.staff.find((s) => s.id === r.staffId)?.name || '—' } })
     setReqItems(d, r, 'sample-collected')
   })
 

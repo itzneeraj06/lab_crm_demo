@@ -11,6 +11,11 @@
 }
 
 html, body, #root { height: 100%; }
+/* Flip directional icons in right-to-left languages */
+[dir="rtl"] .lucide-arrow-left, [dir="rtl"] .lucide-arrow-right, [dir="rtl"] .lucide-chevron-right, [dir="rtl"] .lucide-chevron-left { transform: scaleX(-1); }
+[dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Inter, system-ui, sans-serif; }
+/* Keep phone numbers, IDs and codes left-to-right inside RTL text */
+.ltr { direction: ltr; unicode-bidi: isolate; }
 body { @apply bg-slate-50 text-slate-800 antialiased; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
 @utility input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-slate-100; }
@@ -23,7 +28,7 @@ body { @apply bg-slate-50 text-slate-800 antialiased; font-family: Inter, ui-san
 @utility btn-whatsapp { @apply btn bg-[#25D366] text-white hover:bg-[#1eb457]; }
 @utility card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
 .btn-sm { padding: 0.375rem 0.625rem !important; font-size: 0.75rem !important; line-height: 1rem !important; }
-.table { @apply w-full text-left text-sm; }
+.table { @apply w-full text-start text-sm; }
 .table th { @apply border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500; }
 .table td { @apply border-b border-slate-100 px-4 py-3 align-middle; }
 .table tbody tr:hover { @apply bg-slate-50/70; }

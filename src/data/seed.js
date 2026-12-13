@@ -152,6 +152,58 @@ function mk(id, labId, customerId, date, items, opts = {}) {
   bookings.push(booking)
 }
 
+// ---------- ~6 months of historical activity (for dashboard charts & analytics) ----------
+;(function generateHistory() {
+  const FIRST_M = ['Rahul', 'Vikram', 'Sanjay', 'Ajay', 'Nitin', 'Harsh', 'Manish', 'Deepak', 'Yusuf', 'Omar', 'Ali', 'Ahmed', 'Kunal', 'Ravi', 'Tarun', 'Hassan']
+  const FIRST_F = ['Pooja', 'Neha', 'Swati', 'Ritu', 'Aisha', 'Sara', 'Divya', 'Komal', 'Shalini', 'Zara', 'Nisha', 'Megha', 'Fatma', 'Leena']
+  const LAST = ['Sharma', 'Verma', 'Gupta', 'Singh', 'Khan', 'Arora', 'Mehra', 'Bhatia', 'Saxena', 'Iqbal', 'Chopra', 'Kohli', 'Rana', 'Malik', 'Osman', 'Bashir']
+  const AREAS = { [MAIN_LAB_ID]: ['Lajpat Nagar', 'Kalkaji', 'Saket', 'Hauz Khas', 'Malviya Nagar'], 'lab-p1': ['Sector 62, Noida', 'Sector 18, Noida', 'Indirapuram'], 'lab-p2': ['DLF Phase 2, Gurugram', 'Sohna Road, Gurugram'], 'lab-p3': ['Rajouri Garden', 'Tilak Nagar', 'Janakpuri'] }
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)]
+  // Popular tests appear more than once so they are booked more often
+  const POPULAR = ['t1', 't1', 't7', 't7', 't13', 't13', 't6', 't4', 't8', 't9', 't17', 't18', 't25', 't2', 't19', 't14', 't11', 't30', 't5', 't22', 't23', 't21', 't28', 't15', 't10']
+  const labTests = (labId) => {
+    if (labId === MAIN_LAB_ID) return POPULAR
+    const ownByCode = Object.fromEntries(tests.filter((x) => x.labId === labId).map((x) => [MAIN_TESTS.find((m) => m.code === x.code).id, x.id]))
+    const imported = imports.filter((i) => i.labId === labId).map((i) => i.testId)
+    return POPULAR.map((id) => ownByCode[id] || (imported.includes(id) ? id : null)).filter(Boolean)
+  }
+  const labWeights = [[MAIN_LAB_ID, 0.4], ['lab-p1', 0.25], ['lab-p2', 0.2], ['lab-p3', 0.15]]
+  const pickLab = () => { let r = rnd(); for (const [id, w] of labWeights) { if ((r -= w) < 0) return id } return MAIN_LAB_ID }
+
+  let bk = 501, cust = 1
+  const start = new Date('2026-06-15T00:00:00Z'), end = new Date('2026-12-11T00:00:00Z')
+  for (let d = new Date(start), dayIdx = 0; d <= end; d.setUTCDate(d.getUTCDate() + 1), dayIdx++) {
+    const date = d.toISOString().slice(0, 10)
+    const growth = 0.6 + dayIdx / 180 // business grows over time
+    const n = Math.floor(rnd() * 2.6 * growth + (d.getUTCDay() === 0 ? 0 : 0.4))
+    for (let k = 0; k < n; k++) {
+      const labId = pickLab()
+      const existing = customers.filter((c) => c.labId === labId && c.createdAt <= date)
+      let customerId
+      if (existing.length && rnd() < 0.35) customerId = pick(existing).id
+      else {
+        const gender = rnd() < 0.5 ? 'Male' : 'Female'
+        customerId = `h${cust++}`
+        customers.push(C(customerId, labId, `${pick(gender === 'Male' ? FIRST_M : FIRST_F)} ${pick(LAST)}`, gender, 18 + Math.floor(rnd() * 60),
+          `98${String(10000000 + Math.floor(rnd() * 89999999))}`, `${10 + Math.floor(rnd() * 180)}, ${pick(AREAS[labId])}`, date))
+      }
+      const pool = labTests(labId)
+      const count = 1 + Math.floor(rnd() * rnd() * 3.5)
+      const chosen = [...new Set(Array.from({ length: count }, () => pick(pool)))]
+      const rejected = labId !== MAIN_LAB_ID && rnd() < 0.05
+      const items = chosen.map((id) => {
+        const inHouse = labId === MAIN_LAB_ID || tests.find((x) => x.id === id).labId === labId
+        return [id, rejected && !inHouse ? 'rejected' : 'completed', rnd() < 0.2 ? pick([5, 10, 15]) : undefined]
+      })
+      const pr = rnd()
+      mk(`BK-0${bk++}`, labId, customerId, date, items, {
+        collection: rnd() < 0.3 ? 'home' : 'lab', reqStatus: rejected ? 'rejected' : 'completed', staffId: pick(['s1', 's2', 's3', 's4']),
+        payment: pr < 0.9 ? 'paid' : pr < 0.96 ? 'partial' : 'pending', sent: rnd() < 0.75,
+      })
+    }
+  }
+})()
+
 // Main lab own customers
 mk('BK-1001', MAIN_LAB_ID, 'c1', '2026-11-02', [['t1', 'completed'], ['t7', 'completed'], ['t13', 'completed']], { sent: true })
 mk('BK-1002', MAIN_LAB_ID, 'c2', '2026-11-08', [['t17', 'completed'], ['t18', 'completed', 10]], { collection: 'home', staffId: 's4', sent: true })

@@ -1,5 +1,6 @@
 import { X, Search } from 'lucide-react'
 import { useEffect } from 'react'
+import { useT } from '../i18n'
 
 const COLORS = {
   amber: 'bg-amber-50 text-amber-700 ring-amber-200',
@@ -17,12 +18,14 @@ export function Badge({ color = 'slate', children, className = '' }) {
 }
 
 export function StatusBadge({ map, status }) {
+  const t = useT()
   const s = map[status] || { label: status, color: 'slate' }
-  return <Badge color={s.color}>{s.label}</Badge>
+  return <Badge color={s.color}>{t(s.label)}</Badge>
 }
 
 export function SourceBadge({ source }) {
-  return source === 'main-lab' ? <Badge color="violet">Main Lab</Badge> : <Badge color="slate">In-house</Badge>
+  const t = useT()
+  return source === 'main-lab' ? <Badge color="violet">{t('Main Lab')}</Badge> : <Badge color="slate">{t('In-house')}</Badge>
 }
 
 export function PageHeader({ title, subtitle, actions, back }) {
@@ -93,11 +96,13 @@ export function Field({ label, children, className = '' }) {
   return <div className={className}><label className="label">{label}</label>{children}</div>
 }
 
-export function SearchInput({ value, onChange, placeholder = 'Search…', className = '' }) {
+export function SearchInput({ value, onChange, placeholder, className = '' }) {
+  const t = useT()
+  placeholder = placeholder ?? t('Search…')
   return (
     <div className={`relative ${className}`}>
-      <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-      <input className="input pl-9" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+      <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+      <input className="input ps-9" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </div>
   )
 }
@@ -108,7 +113,7 @@ export function Tabs({ tabs, value, onChange }) {
       {tabs.map((t) => (
         <button key={t.value} onClick={() => onChange(t.value)}
           className={`-mb-px border-b-2 px-3.5 py-2 text-sm font-medium transition ${value === t.value ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
-          {t.label}{t.count !== undefined && <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{t.count}</span>}
+          {t.label}{t.count !== undefined && <span className="ms-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{t.count}</span>}
         </button>
       ))}
     </div>
@@ -130,7 +135,7 @@ export function InfoRow({ label, value }) {
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
       <span className="text-slate-500">{label}</span>
-      <span className="text-right font-medium text-slate-800">{value || '—'}</span>
+      <span className="text-end font-medium text-slate-800">{value || '—'}</span>
     </div>
   )
 }

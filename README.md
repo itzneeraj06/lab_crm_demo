@@ -1,4 +1,4 @@
-# LabLink CRM (Frontend, mock data)
+# Alpha Med (Frontend, mock data)
 
 A CRM for a main diagnostic lab and its partner labs. React + Vite + Tailwind. This is the frontend only and runs on mock data; the Express + MongoDB backend comes next.
 
@@ -19,6 +19,28 @@ Demo logins (also shown as one-click buttons on the login page):
 | Partner Lab: HealthFirst | healthfirst@lab.test | lab123 |
 
 Data is saved in localStorage. Use **Reset demo data** in the sidebar to restore the seed data.
+
+## Languages & currency
+
+English (default), Arabic (right-to-left layout), Hindi, French, Spanish, Chinese and Portuguese. Switch from the sidebar, the login page or **Settings → Language & Region**, where the currency is also set (INR, SDG, USD, EUR, AED, SAR or EGP).
+
+- `src/i18n/index.jsx`: provider, `useT()` hook and the language list. The English text is the key: `t('Customers')`, `t('Welcome back, {name}', { name })`. A missing translation falls back to English.
+- `src/i18n/locales/*.js`: one dictionary per language.
+- `node scripts/extract-i18n.mjs --write`: collects every key from the code and reports missing or mismatched translations per language. Run it after adding UI text.
+- Layout uses logical Tailwind classes (`ms-`, `pe-`, `start-`, `text-end`), so it mirrors automatically in Arabic.
+
+## Dashboard & analytics
+
+- **Dashboard:** one date-range filter (7 days, 30 days, 90 days or 6 months) drives the KPI tiles (with change vs the previous period), a trend chart (revenue, bookings or tests), tests by category, top tests, and partner-lab requests (main lab) or business mix (partner lab). A separate "Right now" row shows live counts.
+- **Analytics & Reports:** preset or custom date range, a filter by source (main lab), 8 KPIs, trend, revenue by category, staff collections, partner lab performance, top customers, a sortable test-wise summary, and CSV export.
+- Every chart has a Chart/Table toggle. Charts use recharts with a colour-blind-checked palette.
+
+## Checks
+
+```bash
+npm run build
+node scripts/smoke-routes.mjs en ar hi   # server-renders every route per language
+```
 
 ## Structure
 

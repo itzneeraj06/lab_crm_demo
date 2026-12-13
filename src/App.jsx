@@ -20,6 +20,7 @@ import Staff from './pages/Staff'
 import Billing from './pages/Billing'
 import InvoiceView from './pages/InvoiceView'
 import Settings from './pages/Settings'
+import Analytics from './pages/Analytics'
 
 function Protected({ children, mainOnly }) {
   const { user, isMain } = useStore()
@@ -37,6 +38,7 @@ export default function App() {
       <Route path="/invoice/:bookingId" element={<Protected><InvoiceView /></Protected>} />
       <Route element={<Protected><Layout /></Protected>}>
         <Route index element={<Dashboard />} />
+        <Route path="analytics" element={<Analytics />} />
         <Route path="customers" element={<Customers />} />
         <Route path="customers/:id" element={<CustomerDetail />} />
         <Route path="bookings" element={<Bookings />} />
