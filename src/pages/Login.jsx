@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Microscope, ShieldCheck, Building } from 'lucide-react'
+import { ShieldCheck, Building } from 'lucide-react'
 import { useStore } from '../store/Store'
 import { useT } from '../i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 
 const DEMO = [
-  { label: 'Main Lab (Super Admin)', sub: 'Apex Diagnostics', email: 'admin@apex.test', password: 'admin123', icon: ShieldCheck },
+  { label: 'Main Lab (Super Admin)', sub: 'Marshall Medical Group', email: 'admin@marshall.test', password: 'admin123', icon: ShieldCheck },
   { label: 'Partner Lab', sub: 'CarePlus Pathology', email: 'careplus@lab.test', password: 'lab123', icon: Building },
   { label: 'Partner Lab', sub: 'Shree Sai Diagnostics', email: 'shreesai@lab.test', password: 'lab123', icon: Building },
 ]
@@ -28,17 +28,18 @@ export default function Login() {
 
   return (
     <div className="flex min-h-full">
-      <div className="hidden flex-1 flex-col justify-between bg-gradient-to-br from-brand-700 to-brand-900 p-12 text-white lg:flex">
-        <div className="flex items-center gap-3 text-lg font-semibold"><div className="rounded-lg bg-white/15 p-2"><Microscope size={22} /></div> Alpha Med</div>
+      <div className="hidden flex-1 flex-col justify-between bg-gradient-to-br from-neutral-900 to-black p-12 text-white lg:flex">
+        <img src="/logo.svg" alt="Marshall Medical Group" className="w-72" />
         <div>
           <h1 className="max-w-lg text-4xl font-semibold leading-tight">{t('One network for your main lab and partner labs.')}</h1>
-          <p className="mt-4 max-w-md text-brand-100">{t('Manage customers, test bookings, sample collection requests and reports, and send reports to customers on WhatsApp.')}</p>
+          <p className="mt-4 max-w-md text-neutral-300">{t('Manage customers, test bookings, sample collection requests and reports, and send reports to customers on WhatsApp.')}</p>
         </div>
-        <div className="text-sm text-brand-200">© 2026 Alpha Med</div>
+        <div className="text-sm text-neutral-400">© 2026 Marshall Medical Group</div>
       </div>
       <div className="relative flex flex-1 items-center justify-center p-6">
         <div className="absolute end-6 top-6 z-10 w-44"><LanguageSwitcher /></div>
         <div className="w-full max-w-sm">
+          <img src="/logo-dark.svg" alt="Marshall Medical Group" className="mb-8 w-52 lg:hidden" />
           <h2 className="text-2xl font-semibold text-slate-900">{t('Sign in')}</h2>
           <p className="mt-1 text-sm text-slate-500">{t('Use the credentials provided by your main lab.')}</p>
           <form onSubmit={submit} className="mt-6 space-y-4">

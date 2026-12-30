@@ -34,7 +34,9 @@ export default function ReportView() {
         {/* Letterhead */}
         <div className="flex items-start justify-between border-b-4 border-brand-600 px-10 pb-5 pt-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-600 text-white"><Microscope size={30} /></div>
+            {perf.type === 'main'
+              ? <img src="/logo-dark.svg" alt="" className="h-16 shrink-0" />
+              : <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-600 text-white"><Microscope size={30} /></div>}
             <div>
               <div className="text-xl font-bold text-brand-900">{perf.name}</div>
               <div className="text-xs text-slate-500">{perf.address}, {perf.city} - {perf.pincode}</div>

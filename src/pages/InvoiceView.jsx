@@ -22,7 +22,9 @@ export default function InvoiceView() {
       <div className="print-page mx-auto max-w-[210mm] bg-white p-10 shadow-lg">
         <div className="flex items-start justify-between border-b border-slate-200 pb-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white"><Microscope size={26} /></div>
+            {lab.type === 'main'
+              ? <img src="/logo-dark.svg" alt="" className="h-14 shrink-0" />
+              : <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white"><Microscope size={26} /></div>}
             <div><div className="text-lg font-bold">{lab.name}</div><div className="text-xs text-slate-500">{lab.address}, {lab.city} · {lab.phone}</div></div>
           </div>
           <div className="text-end"><div className="text-2xl font-bold text-slate-300">{t('INVOICE')}</div><div className="text-sm">#{b.id.replace('BK', 'INV')}</div><div className="text-xs text-slate-500">{fmtDateTime(b.createdAt)}</div></div>

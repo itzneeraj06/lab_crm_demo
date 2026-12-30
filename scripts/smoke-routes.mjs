@@ -29,8 +29,8 @@ const db = buildSeed()
 const done = (labId) => { const b = db.bookings.find((x) => x.labId === labId && x.items.some((i) => i.status === 'completed')); return `${b.id}/${b.items.find((i) => i.status === 'completed').id}` }
 const req = db.requests.find((r) => r.fromLabId === 'lab-p1' && r.status === 'pending') || db.requests.find((r) => r.fromLabId === 'lab-p1')
 const routes = {
-  u1: ['/', '/analytics', '/customers', '/customers/c1', '/customers/c5', '/bookings', '/bookings/new', '/bookings/BK-1001', '/bookings/BK-1009', '/tests', '/tests/t1', '/reports', `/report/${done('lab-main')}`, '/requests', `/requests/${req.id}`, '/labs', '/labs/lab-p1', '/staff', '/billing', '/invoice/BK-1001', '/settings'],
-  u4: ['/', '/analytics', '/customers', '/customers/c5', '/bookings', '/bookings/new?customer=c5', '/bookings/BK-1006', '/tests', '/tests/t7', '/tests/p1t1', '/reports', `/report/${done('lab-p1')}`, '/requests', `/requests/${req.id}`, '/billing', '/invoice/BK-1006', '/settings'],
+  u1: ['/', '/analytics', '/customers', '/customers/c1', '/customers/c5', '/bookings', '/bookings/new', '/bookings/BK-1001', '/bookings/BK-1009', '/tests', '/tests/t1', '/reports', `/report/${done('lab-main')}`, '/requests', `/requests/${req.id}`, '/labs', '/labs/lab-p1', '/staff', '/billing', '/invoice/BK-1001', '/marketing', '/marketing/cmp1', '/marketing/cmp3', '/settings'],
+  u4: ['/', '/analytics', '/customers', '/customers/c5', '/bookings', '/bookings/new?customer=c5', '/bookings/BK-1006', '/tests', '/tests/t7', '/tests/p1t1', '/reports', `/report/${done('lab-p1')}`, '/requests', `/requests/${req.id}`, '/billing', '/invoice/BK-1006', '/marketing', '/marketing/cmp4', '/settings'],
 }
 let fails = 0, count = 0
 for (const lang of process.argv.slice(2).length ? process.argv.slice(2) : ['en', 'ar', 'hi']) {

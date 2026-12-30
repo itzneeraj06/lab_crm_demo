@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
 import { buildSeed, MAIN_LAB_ID } from '../data/seed'
-import { uid } from '../utils/helpers'
+import { uid, isValidPhone } from '../utils/helpers'
+import { advanceCampaign, pickOutcome } from '../utils/campaigns'
 import { useT } from '../i18n'
 
-const KEY = 'labcrm-db-v2' // bump when seed data shape/history changes
+const KEY = 'labcrm-db-v3' // bump when seed data shape/history changes
 const AUTH_KEY = 'labcrm-auth-v1'
 const StoreCtx = createContext(null)
 
 const load = () => {
-  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) } catch { /* ignore */ }
+  try { const raw = localStorage.getItem(KEY); if (raw) { const saved = JSON.parse(raw); return saved.campaigns ? saved : { ...saved, campaigns: buildSeed().campaigns } } } catch { /* ignore */ }
   return buildSeed()
 }
 const now = () => new Date().toISOString()
@@ -20,13 +21,29 @@ export function StoreProvider({ children }) {
   const [toast, setToast] = useState(null)
   const t = useT()
 
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(db)) }, [db])
   useEffect(() => { userId ? localStorage.setItem(AUTH_KEY, userId) : localStorage.removeItem(AUTH_KEY) }, [userId])
 
   const notify = useCallback((msg, type = 'success') => {
     setToast({ msg, type, id: Date.now() })
     setTimeout(() => setToast(null), 3000)
   }, [])
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(db)) }
+    catch { notify(t('Browser storage is full. Delete old campaigns with images.'), 'error') }
+  }, [db, notify, t])
+
+  // Moves simulated WhatsApp deliveries forward; resumes after a page reload
+  const isSending = db.campaigns.some((c) => c.sending)
+  useEffect(() => {
+    if (!isSending) return
+    const timer = setInterval(() => setDb((prev) => {
+      const campaigns = structuredClone(prev.campaigns)
+      campaigns.filter((c) => c.sending).forEach((c) => advanceCampaign(c, now()))
+      return { ...prev, campaigns }
+    }), 700)
+    return () => clearInterval(timer)
+  }, [isSending])
 
   const user = db.users.find((u) => u.id === userId) || null
   const lab = user ? db.labs.find((l) => l.id === user.labId) : null
@@ -89,6 +106,10 @@ export function StoreProvider({ children }) {
     if (!lab) return []
     return lab.type === 'main' ? db.requests : db.requests.filter((r) => r.fromLabId === lab.id)
   }, [db.requests, lab])
+
+  /** Marketing audience: only the lab's own customers, never those referred by a partner lab */
+  const myCustomers = useMemo(() => db.customers.filter((c) => c.labId === lab?.id).sort((a, b) => a.name.localeCompare(b.name)), [db.customers, lab])
+  const visibleCampaigns = useMemo(() => db.campaigns.filter((c) => c.labId === lab?.id), [db.campaigns, lab])
 
   // ---------- Labs / Users / Staff ----------
   const addLab = (data, admin) => {
@@ -222,6 +243,39 @@ export function StoreProvider({ children }) {
     setReqItems(d, r, 'sample-collected')
   })
 
+  // ---------- Marketing campaigns ----------
+  const newRecipients = (ids) => ids.map((customerId) => ({ customerId, status: 'pending', updatedAt: null }))
+  const startSending = (d, c) => {
+    const waiting = c.recipients.filter((r) => r.status === 'pending')
+    if (!waiting.length || c.sending) return
+    waiting.forEach((r) => { r.target = pickOutcome(isValidPhone(d.customers.find((x) => x.id === r.customerId)?.phone)) })
+    c.sending = true; c.lastSentAt = now()
+  }
+  const createCampaign = ({ customerIds, ...data }, run) => {
+    const id = uid('cmp')
+    update((d) => {
+      const c = { ...data, id, labId: lab.id, copyOf: null, createdBy: user.name, createdAt: now(), lastSentAt: null, sending: false, recipients: newRecipients(customerIds) }
+      d.campaigns.push(c)
+      if (run) startSending(d, c)
+    })
+    return id
+  }
+  const updateCampaign = (id, patch) => update((d) => { Object.assign(d.campaigns.find((c) => c.id === id), patch) })
+  const deleteCampaign = (id) => update((d) => { d.campaigns = d.campaigns.filter((c) => c.id !== id) })
+  const runCampaign = (id) => update((d) => { startSending(d, d.campaigns.find((c) => c.id === id)) })
+  /** Copy as a new draft, keeping only recipients whose message status is in `statuses` */
+  const duplicateCampaign = (id, statuses) => {
+    const src = db.campaigns.find((c) => c.id === id)
+    const newId = createCampaign({ title: src.title, caption: src.caption, image: src.image, customerIds: src.recipients.filter((r) => statuses.includes(r.status)).map((r) => r.customerId) }, false)
+    updateCampaign(newId, { copyOf: id })
+    return newId
+  }
+  const addCampaignRecipients = (id, customerIds) => update((d) => { d.campaigns.find((c) => c.id === id).recipients.push(...newRecipients(customerIds)) })
+  const removeCampaignRecipient = (id, customerId) => update((d) => {
+    const c = d.campaigns.find((x) => x.id === id)
+    c.recipients = c.recipients.filter((r) => r.customerId !== customerId)
+  })
+
   const value = {
     db, user, lab, isMain, toast, notify, login, logout, resetData,
     getLab, getTest, getCustomer, getStaff, getBooking, getRequest,
@@ -230,6 +284,7 @@ export function StoreProvider({ children }) {
     saveTest, deleteTest, importTests, removeImport,
     addCustomer, updateCustomer, createBooking, setItemStatus, saveResult, markReportSent, updatePayment, assignBookingStaff,
     approveRequest, reassignStaff, rejectRequest, markCollected,
+    myCustomers, visibleCampaigns, createCampaign, updateCampaign, deleteCampaign, runCampaign, duplicateCampaign, addCampaignRecipients, removeCampaignRecipient,
   }
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }

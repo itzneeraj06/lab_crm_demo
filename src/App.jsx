@@ -21,6 +21,8 @@ import Billing from './pages/Billing'
 import InvoiceView from './pages/InvoiceView'
 import Settings from './pages/Settings'
 import Analytics from './pages/Analytics'
+import Marketing from './pages/Marketing'
+import CampaignDetail from './pages/CampaignDetail'
 
 function Protected({ children, mainOnly }) {
   const { user, isMain } = useStore()
@@ -53,6 +55,8 @@ export default function App() {
         <Route path="labs/:id" element={<Protected mainOnly><LabDetail /></Protected>} />
         <Route path="staff" element={<Protected mainOnly><Staff /></Protected>} />
         <Route path="billing" element={<Billing />} />
+        <Route path="marketing" element={<Marketing />} />
+        <Route path="marketing/:id" element={<CampaignDetail />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

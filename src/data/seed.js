@@ -7,7 +7,7 @@ let _s = 42
 const rnd = () => { _s = (_s * 16807) % 2147483647; return (_s - 1) / 2147483646 }
 
 const labs = [
-  { id: MAIN_LAB_ID, type: 'main', name: 'Apex Diagnostics & Research Centre', code: 'APEX', owner: 'Dr. Rakesh Mehta', phone: '9810011001', email: 'contact@apexdiagnostics.test', address: '12, Ring Road, Lajpat Nagar', city: 'New Delhi', pincode: '110024', regNo: 'REG/DL/2014/0091', pathologist: 'Dr. Rakesh Mehta, MD (Pathology)', status: 'active', createdAt: '2024-01-10' },
+  { id: MAIN_LAB_ID, type: 'main', name: 'Marshall Medical Group', code: 'MMG', owner: 'Dr. Rakesh Mehta', phone: '9810011001', email: 'contact@marshallmedical.test', address: '12, Ring Road, Lajpat Nagar', city: 'New Delhi', pincode: '110024', regNo: 'REG/DL/2014/0091', pathologist: 'Dr. Rakesh Mehta, MD (Pathology)', status: 'active', createdAt: '2024-01-10' },
   { id: 'lab-p1', type: 'partner', name: 'CarePlus Pathology', code: 'CPP', owner: 'Dr. Sneha Kapoor', phone: '9811122201', email: 'careplus@labs.test', address: '45, Sector 18 Market', city: 'Noida', pincode: '201301', regNo: 'REG/UP/2019/1145', pathologist: 'Dr. Sneha Kapoor, MD (Pathology)', status: 'active', createdAt: '2025-03-04' },
   { id: 'lab-p2', type: 'partner', name: 'Shree Sai Diagnostics', code: 'SSD', owner: 'Mr. Anil Verma', phone: '9811122202', email: 'shreesai@labs.test', address: 'Shop 7, MG Road', city: 'Gurugram', pincode: '122001', regNo: 'REG/HR/2020/0457', pathologist: 'Dr. Pooja Arora, DCP', status: 'active', createdAt: '2025-06-18' },
   { id: 'lab-p3', type: 'partner', name: 'HealthFirst Clinic Lab', code: 'HFC', owner: 'Dr. Imran Khan', phone: '9811122203', email: 'healthfirst@labs.test', address: '88, Rajouri Garden Main Market', city: 'New Delhi', pincode: '110027', regNo: 'REG/DL/2021/0782', pathologist: 'Dr. Imran Khan, MD (Pathology)', status: 'active', createdAt: '2025-09-02' },
@@ -15,9 +15,9 @@ const labs = [
 ]
 
 const users = [
-  { id: 'u1', labId: MAIN_LAB_ID, name: 'Rakesh Mehta', email: 'admin@apex.test', password: 'admin123', role: 'Admin', active: true },
-  { id: 'u2', labId: MAIN_LAB_ID, name: 'Neha Gupta', email: 'frontdesk@apex.test', password: 'apex123', role: 'Front Desk', active: true },
-  { id: 'u3', labId: MAIN_LAB_ID, name: 'Vikas Singh', email: 'tech@apex.test', password: 'apex123', role: 'Technician', active: true },
+  { id: 'u1', labId: MAIN_LAB_ID, name: 'Rakesh Mehta', email: 'admin@marshall.test', password: 'admin123', role: 'Admin', active: true },
+  { id: 'u2', labId: MAIN_LAB_ID, name: 'Neha Gupta', email: 'frontdesk@marshall.test', password: 'marshall123', role: 'Front Desk', active: true },
+  { id: 'u3', labId: MAIN_LAB_ID, name: 'Vikas Singh', email: 'tech@marshall.test', password: 'marshall123', role: 'Technician', active: true },
   { id: 'u4', labId: 'lab-p1', name: 'Sneha Kapoor', email: 'careplus@lab.test', password: 'lab123', role: 'Admin', active: true },
   { id: 'u5', labId: 'lab-p1', name: 'Amit Joshi', email: 'amit@careplus.test', password: 'lab123', role: 'Front Desk', active: true },
   { id: 'u6', labId: 'lab-p2', name: 'Anil Verma', email: 'shreesai@lab.test', password: 'lab123', role: 'Admin', active: true },
@@ -229,6 +229,23 @@ mk('BK-1015', 'lab-p3', 'c13', '2026-11-25', [['p3t4', 'completed'], ['t30', 'co
 mk('BK-1016', 'lab-p3', 'c14', '2026-12-07', [['p3t1', 'completed'], ['t9', 'sample-collected'], ['t13', 'sample-collected']], { collection: 'home', reqStatus: 'collected', staffId: 's3', payment: 'partial' })
 mk('BK-1017', 'lab-p3', 'c15', '2026-12-12', [['p3t25', 'sample-pending'], ['t17', 'requested']], { payment: 'pending' })
 
+// ---------- Marketing campaigns ----------
+const banner = (line1, line2, from, to) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><circle cx="700" cy="80" r="150" fill="#fff" opacity=".1"/><circle cx="90" cy="420" r="120" fill="#fff" opacity=".1"/><g fill="#fff" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif"><text x="400" y="220" font-size="58" font-weight="700">${line1}</text><text x="400" y="285" font-size="32">${line2}</text></g></svg>`)}`
+const camp = (id, labId, title, caption, image, date, createdBy, size, sent = true) => ({
+  id, labId, title, caption, image, copyOf: null, createdBy, createdAt: `${date}T10:00:00`, lastSentAt: sent ? `${date}T10:15:00` : null, sending: false,
+  recipients: customers.filter((c) => c.labId === labId && c.createdAt <= date).slice(-size).map((c, i) => ({
+    customerId: c.id,
+    status: !sent ? 'pending' : i % 13 === 5 ? 'failed' : i % 4 === 1 ? 'delivered' : 'read',
+    updatedAt: sent ? `${date}T${11 + (i % 8)}:${String((i * 17) % 60).padStart(2, '0')}:00` : null,
+  })),
+})
+const campaigns = [
+  camp('cmp1', MAIN_LAB_ID, 'Full Body Checkup Offer', 'Hello from Marshall Medical Group!\n\nBook a full body checkup this month and get 15% off.\n\nHome sample collection is available. Reply to this message to book.', banner('Full Body Checkup', '15% off this month', '#1a4fb5', '#2f7cf6'), '2026-12-05', 'Rakesh Mehta', 40),
+  camp('cmp2', MAIN_LAB_ID, 'Home Sample Collection', 'Skip the queue. Our staff can collect your sample at home.\n\nMorning slots from 7 AM. Reply to this message to book.', banner('Home Collection', 'Morning slots from 7 AM', '#0f766e', '#14b8a6'), '2026-12-18', 'Neha Gupta', 28),
+  camp('cmp3', MAIN_LAB_ID, 'New Year Health Package', 'Start the new year with a health checkup at Marshall Medical Group.\n\nReply to this message to know more.', banner('New Year, Healthy You', 'Book your checkup', '#6d28d9', '#a855f7'), '2026-12-28', 'Rakesh Mehta', 35, false),
+  camp('cmp4', 'lab-p1', 'Weekend Checkup Camp', 'Visit CarePlus Pathology this weekend for a health checkup.\n\nReply to this message to book your slot.', banner('Weekend Checkup', 'CarePlus Pathology, Noida', '#be185d', '#f43f5e'), '2026-12-12', 'Sneha Kapoor', 18),
+]
+
 export function buildSeed() {
-  return structuredClone({ labs, users, staff, tests, imports, customers, bookings, requests })
+  return structuredClone({ labs, users, staff, tests, imports, customers, bookings, requests, campaigns })
 }

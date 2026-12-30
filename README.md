@@ -1,4 +1,4 @@
-# Alpha Med (Frontend, mock data)
+# Marshall Medical Group (Frontend, mock data)
 
 A CRM for a main diagnostic lab and its partner labs. React + Vite + Tailwind. This is the frontend only and runs on mock data; the Express + MongoDB backend comes next.
 
@@ -13,7 +13,7 @@ Demo logins (also shown as one-click buttons on the login page):
 
 | Panel | Email | Password |
 |---|---|---|
-| Main Lab (Super Admin) | admin@apex.test | admin123 |
+| Main Lab (Super Admin) | admin@marshall.test | admin123 |
 | Partner Lab: CarePlus | careplus@lab.test | lab123 |
 | Partner Lab: Shree Sai | shreesai@lab.test | lab123 |
 | Partner Lab: HealthFirst | healthfirst@lab.test | lab123 |
@@ -34,6 +34,13 @@ English (default), Arabic (right-to-left layout), Hindi, French, Spanish, Chines
 - **Dashboard:** one date-range filter (7 days, 30 days, 90 days or 6 months) drives the KPI tiles (with change vs the previous period), a trend chart (revenue, bookings or tests), tests by category, top tests, and partner-lab requests (main lab) or business mix (partner lab). A separate "Right now" row shows live counts.
 - **Analytics & Reports:** preset or custom date range, a filter by source (main lab), 8 KPIs, trend, revenue by category, staff collections, partner lab performance, top customers, a sortable test-wise summary, and CSV export.
 - Every chart has a Chart/Table toggle. Charts use recharts with a colour-blind-checked palette.
+
+## Marketing (WhatsApp campaigns)
+
+- **Marketing:** list of campaigns with search, status filter, duplicate and delete. **New campaign** takes a title, customers, an image and a caption, then saves a draft or sends.
+- **Campaign page:** message preview, counts per status, and each customer's status (Pending, Sent, Delivered, Read, Failed).
+- A lab can message only its own customers. The main lab cannot message customers referred by partner labs.
+- **Sending is simulated** in `src/utils/campaigns.js`; no WhatsApp message leaves the browser. A real send needs the WhatsApp Business API and status webhooks.
 
 ## Checks
 

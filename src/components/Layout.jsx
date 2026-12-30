@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Users, FlaskConical, FileText, Building2, Inbox, UserCog, Receipt, Settings, LogOut, ClipboardList, Microscope, RotateCcw, CheckCircle2, AlertCircle, Send, BarChart3 } from 'lucide-react'
+import { LayoutDashboard, Users, FlaskConical, FileText, Building2, Inbox, UserCog, Receipt, Settings, LogOut, ClipboardList, Microscope, RotateCcw, CheckCircle2, AlertCircle, Send, BarChart3, Megaphone } from 'lucide-react'
 import { useStore } from '../store/Store'
 import { useT } from '../i18n'
 import { Avatar } from './ui'
@@ -27,21 +27,24 @@ export default function Layout() {
       { to: '/staff', label: t('Staff & Collection'), icon: UserCog },
     ] : []),
     { to: '/billing', label: t('Billing'), icon: Receipt },
+    { to: '/marketing', label: t('Marketing'), icon: Megaphone },
     { to: '/settings', label: t('Settings'), icon: Settings },
   ]
 
   // Browser tab title: current section + app name (translated)
   const { pathname } = useLocation()
   const section = [...nav].sort((a, b) => b.to.length - a.to.length).find((n) => n.to === '/' ? pathname === '/' : pathname.startsWith(n.to))
-  useEffect(() => { document.title = section ? `${section.label} · Alpha Med` : 'Alpha Med' }, [section])
+  useEffect(() => { document.title = section ? `${section.label} · Marshall Medical Group` : 'Marshall Medical Group' }, [section])
 
   return (
     <div className="flex h-full">
       <aside className="no-print flex w-64 shrink-0 flex-col border-e border-slate-200 bg-white">
         <div className="flex items-center gap-2.5 border-b border-slate-100 px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white"><Microscope size={20} /></div>
+          {isMain
+            ? <img src="/favicon.svg" alt="" className="h-10 w-10 shrink-0" />
+            : <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white"><Microscope size={20} /></div>}
           <div className="min-w-0">
-            <div className="truncate text-sm font-semibold text-slate-900">{lab.name}</div>
+            <div className="text-sm font-semibold leading-tight text-slate-900">{lab.name}</div>
             <div className={`text-[11px] font-medium uppercase ${isMain ? 'text-brand-600' : 'text-violet-600'}`}>{isMain ? t('Main Lab · Super Admin') : t('Partner Lab')}</div>
           </div>
         </div>
